@@ -77,7 +77,11 @@
     .overlay[hidden] { display: none; }
 
     .overlay.restart-only #join-form label,
-    .overlay.restart-only #player-name {
+    .overlay.restart-only #player-name,
+    .overlay.restart-only .character-choices,
+    .overlay.start-ready #join-form label,
+    .overlay.start-ready #player-name,
+    .overlay.start-ready .character-choices {
       display: none;
     }
 
@@ -202,6 +206,37 @@
     }
 
     #join-form { display: grid; gap: 12px; }
+
+    .character-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .character-choice {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      min-height: 82px;
+      padding: 8px;
+      border: 2px solid #e9b9d1;
+      border-radius: 14px;
+      color: #795b76;
+      background: #fff;
+      box-shadow: none;
+      font-size: .9rem;
+    }
+
+    .character-choice:hover { background: #fff6fa; }
+
+    .character-choice[aria-pressed="true"] {
+      border-color: #e876a7;
+      color: #b94378;
+      background: #fff0f6;
+      box-shadow: 0 0 0 2px #e876a733;
+    }
+
+    .character-icon { width: 48px; height: 36px; }
 
     #player-name {
       width: 100%;
@@ -328,6 +363,30 @@
           <h2 id="message-title">Ready to swim?</h2>
           <p id="message-copy">Choose a name to join the leaderboard.</p>
           <form id="join-form">
+            <div class="character-choices" role="group" aria-label="Choose your character">
+              <button class="character-choice" type="button" data-character="shark" aria-pressed="true">
+                <svg class="character-icon" viewBox="0 0 64 44" aria-hidden="true">
+                  <path d="M5 22 1 11l13 6c9-10 27-12 40-3l8 8-9 7c-13 9-31 6-40-3L5 33z" fill="#7894ad" stroke="#39495a" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M23 15 28 5l7 10M22 28q13 6 30-1" fill="#e2e8ec" stroke="#39495a" stroke-width="2"/>
+                  <circle cx="47" cy="19" r="2" fill="#17191d"/>
+                  <path d="m51 24 2 3 2-3 2 3 2-3" fill="#fff" stroke="#39495a" stroke-width="1"/>
+                </svg>
+                <span>Shark</span>
+              </button>
+              <button class="character-choice" type="button" data-character="ladybug" aria-pressed="false">
+                <svg class="character-icon" viewBox="0 0 64 44" aria-hidden="true">
+                  <path d="M19 18 12 9m33 9 7-9" fill="none" stroke="#252934" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="12" cy="8" r="2" fill="#252934"/><circle cx="52" cy="8" r="2" fill="#252934"/>
+                  <ellipse cx="32" cy="25" rx="22" ry="15" fill="#e84f58" stroke="#542f39" stroke-width="2.5"/>
+                  <path d="M32 10v29" stroke="#542f39" stroke-width="2"/>
+                  <circle cx="24" cy="21" r="3" fill="#252934"/><circle cx="40" cy="21" r="3" fill="#252934"/>
+                  <circle cx="25" cy="31" r="3" fill="#252934"/><circle cx="39" cy="31" r="3" fill="#252934"/>
+                  <path d="M9 24H4m7 9-5 3m47-12h5m-7 9 5 3" stroke="#252934" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="32" cy="10" r="6" fill="#252934"/>
+                </svg>
+                <span>Ladybug</span>
+              </button>
+            </div>
             <label class="sr-only" for="player-name">Your player name</label>
             <input id="player-name" name="player-name" type="text" maxlength="16" minlength="1" autocomplete="nickname" placeholder="Enter Your Name" required>
             <button id="start-button" type="submit">Join &amp; Play!</button>
@@ -386,6 +445,7 @@
       const SUPABASE_ANON_KEY = "sb_publishable_oQWXf_mPfNg9lbFRFKJATQ_B-VSjPZ1";
       const PLAYER_ID_KEY = "flappySharkPlayerId";
       const PLAYER_NAME_KEY = "flappySharkPlayerName";
+      const CHARACTER_KEY = "flappySharkCharacter";
       const W = canvas.width;
       const H = canvas.height;
       const floorY = H - 48;
@@ -399,6 +459,7 @@
       let elapsed = 0;
       let countdownEndsAt = 0;
       let playerName = readStoredValue(PLAYER_NAME_KEY);
+      let selectedCharacter = readStoredValue(CHARACTER_KEY) === "ladybug" ? "ladybug" : "shark";
       let playerId = getPlayerId();
       let leaderboardLoading = false;
       const bubbles = [
@@ -559,6 +620,7 @@
         reset();
         overlay.classList.remove("restart-only");
         overlay.classList.remove("game-over");
+        overlay.classList.remove("start-ready");
         copy.textContent = "";
         startCountdown();
       }
@@ -953,6 +1015,83 @@
         ctx.restore();
       }
 
+      function drawLadybug(x, y, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.max(-.35, Math.min(.5, angle)));
+        ctx.scale(.9, .9);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#342c38";
+
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(-8, side * 11);
+          ctx.lineTo(-14, side * 20);
+          ctx.moveTo(4, side * 13);
+          ctx.lineTo(3, side * 22);
+          ctx.moveTo(15, side * 10);
+          ctx.lineTo(21, side * 17);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#e84f58";
+        ctx.strokeStyle = "#542f39";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(-3, 0, 26, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(-3, 0, 24, 17, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = "#a83848";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-3, -19);
+        ctx.lineTo(-3, 19);
+        ctx.stroke();
+        ctx.fillStyle = "#252934";
+        for (const [spotX, spotY] of [[-15, -8], [-15, 8], [-2, -11], [-2, 11], [10, -8], [10, 8]]) {
+          ctx.beginPath();
+          ctx.arc(spotX, spotY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = "#252934";
+        ctx.beginPath();
+        ctx.arc(24, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#252934";
+        ctx.lineWidth = 2;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(22, side * 6);
+          ctx.quadraticCurveTo(25, side * 13, 30, side * 13);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(30, side * 13, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(26, -3, 2.6, 0, Math.PI * 2);
+        ctx.arc(26, 3, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#252934";
+        ctx.beginPath();
+        ctx.arc(27, -3, 1.2, 0, Math.PI * 2);
+        ctx.arc(27, 3, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       function draw() {
         const ocean = ctx.createLinearGradient(0, 0, 0, H);
         ocean.addColorStop(0, "#4ebbd4");
@@ -996,15 +1135,21 @@
         drawSeafloor();
         gates.forEach(drawGate);
 
-        drawShark(shark.x, shark.y, shark.vy / 900);
+        if (selectedCharacter === "ladybug") drawLadybug(shark.x, shark.y, shark.vy / 900);
+        else drawShark(shark.x, shark.y, shark.vy / 900);
 
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#073e59d9";
+        roundedRect(W / 2 - 62, 16, 124, 96, 18);
         ctx.textAlign = "center";
-        ctx.font = "bold 42px Trebuchet MS, Arial, sans-serif";
-        ctx.fillText(String(score), W / 2, 70);
-        ctx.font = "bold 13px Trebuchet MS, Arial, sans-serif";
         ctx.fillStyle = "#d9f9ff";
-        ctx.fillText(`BEST ${best}`, W / 2, 92);
+        ctx.font = "bold 12px Trebuchet MS, Arial, sans-serif";
+        ctx.fillText("SCORE", W / 2, 36);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 38px Trebuchet MS, Arial, sans-serif";
+        ctx.fillText(String(score), W / 2, 76);
+        ctx.fillStyle = "#d9f9ff";
+        ctx.font = "bold 12px Trebuchet MS, Arial, sans-serif";
+        ctx.fillText(`BEST ${best}`, W / 2, 99);
 
         if (state === "ready") {
           ctx.fillStyle = "#e2fbff";
@@ -1078,6 +1223,17 @@
       }
 
       playerNameInput.value = playerName;
+      document.querySelectorAll(".character-choice").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.character === selectedCharacter));
+        button.addEventListener("click", () => {
+          selectedCharacter = button.dataset.character;
+          try { localStorage.setItem(CHARACTER_KEY, selectedCharacter); }
+          catch { /* The character choice still applies for this session. */ }
+          document.querySelectorAll(".character-choice").forEach(choice => {
+            choice.setAttribute("aria-pressed", String(choice === button));
+          });
+        });
+      });
 
       joinForm.addEventListener("submit", event => {
         event.preventDefault();
@@ -1086,6 +1242,10 @@
           return;
         }
         if (state === "start") {
+          begin();
+          return;
+        }
+        if (state === "over") {
           begin();
           return;
         }
@@ -1100,16 +1260,13 @@
         playerName = name;
         try { localStorage.setItem(PLAYER_NAME_KEY, playerName); }
         catch { /* The player can still play and submit scores this session. */ }
-        if (state === "over") {
-          begin();
-        } else {
-          state = "start";
-          title.textContent = "Ready to swim?";
-          copy.textContent = "Press Start when you're ready.";
-          startButton.textContent = "Start";
-          overlay.classList.remove("restart-only", "game-over");
-          overlay.hidden = false;
-        }
+        state = "start";
+        title.textContent = "Ready to swim?";
+        copy.textContent = "Press Start when you're ready.";
+        startButton.textContent = "Start";
+        overlay.classList.remove("restart-only", "game-over");
+        overlay.classList.add("start-ready");
+        overlay.hidden = false;
         publishScore(playerName, best).catch(error => setLeaderboardStatus(error.message, "error"));
       });
 
