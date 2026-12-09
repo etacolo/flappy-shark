@@ -441,6 +441,7 @@
       const leaderboardStatus = document.querySelector("#leaderboard-status");
       const leaderboardList = document.querySelector("#leaderboard-list");
       const refreshLeaderboardButton = document.querySelector("#refresh-leaderboard");
+      const characterButtons = document.querySelectorAll(".character-choice");
       const SUPABASE_URL = "https://mfbhitorvokvbfuvvmvn.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_oQWXf_mPfNg9lbFRFKJATQ_B-VSjPZ1";
       const PLAYER_ID_KEY = "flappySharkPlayerId";
@@ -1310,10 +1311,23 @@
       }
 
       playerNameInput.value = playerName;
-      document.querySelectorAll(".character-choice").forEach(button => {
+      canvas.setAttribute(
+        "aria-label",
+        selectedCharacter === "ladybug"
+          ? "Flappy Shark game with a ladybug in the sky. Tap, click, or press Space to fly."
+          : "Flappy Shark game with a shark underwater. Tap, click, or press Space to swim."
+      );
+      characterButtons.forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.character === selectedCharacter));
         button.addEventListener("click", () => {
           selectedCharacter = button.dataset.character;
+          canvas.setAttribute(
+            "aria-label",
+            selectedCharacter === "ladybug"
+              ? "Flappy Shark game with a ladybug in the sky. Tap, click, or press Space to fly."
+              : "Flappy Shark game with a shark underwater. Tap, click, or press Space to swim."
+          );
+          title.textContent = selectedCharacter === "ladybug" ? "Ready to fly?" : "Ready to swim?";
           try { localStorage.setItem(CHARACTER_KEY, selectedCharacter); }
           catch { /* The character choice still applies for this session. */ }
           document.querySelectorAll(".character-choice").forEach(choice => {
@@ -1348,7 +1362,7 @@
         try { localStorage.setItem(PLAYER_NAME_KEY, playerName); }
         catch { /* The player can still play and submit scores this session. */ }
         state = "start";
-        title.textContent = "Ready to swim?";
+        title.textContent = selectedCharacter === "ladybug" ? "Ready to fly?" : "Ready to swim?";
         copy.textContent = "Press Start when you're ready.";
         startButton.textContent = "Start";
         overlay.classList.remove("restart-only", "game-over");
