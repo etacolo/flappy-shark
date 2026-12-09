@@ -149,6 +149,16 @@
       box-shadow: 0 3px 0 #c95788;
     }
 
+    .menu-actions .character-menu-button {
+      display: flex;
+      width: auto;
+      gap: 6px;
+      padding: 0 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+      font-size: .78rem;
+    }
+
     .menu-actions button:hover { background: #dc6599; }
 
     .menu-actions button:disabled {
@@ -410,6 +420,12 @@
               <path class="icon-fill" d="M7 4.8a1 1 0 0 1 1.5-.86l11 6.35a2 2 0 0 1 0 3.46l-11 6.35A1 1 0 0 1 7 19.24z"></path>
             </svg>
           </button>
+          <button id="change-character-button" class="character-menu-button" type="button" aria-label="Change character">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h15l-3-3m4 13H5l3 3"></path>
+            </svg>
+            <span>Change</span>
+          </button>
         </div>
       </div>
     </div>
@@ -435,6 +451,7 @@
       const joinForm = document.querySelector("#join-form");
       const playerNameInput = document.querySelector("#player-name");
       const continueButton = document.querySelector("#continue-button");
+      const changeCharacterButton = document.querySelector("#change-character-button");
       const restartButton = document.querySelector("#restart-button");
       const menuToggle = document.querySelector("#menu-toggle");
       const menuActions = document.querySelector("#menu-actions");
@@ -461,6 +478,7 @@
       let countdownEndsAt = 0;
       let playerName = readStoredValue(PLAYER_NAME_KEY);
       let selectedCharacter = readStoredValue(CHARACTER_KEY) === "ladybug" ? "ladybug" : "shark";
+      let changingCharacter = false;
       let playerId = getPlayerId();
       let leaderboardLoading = false;
       const bubbles = [
@@ -627,6 +645,7 @@
       }
 
       function startCountdown() {
+        changingCharacter = false;
         state = "countdown";
         countdownEndsAt = performance.now() + 3000;
         overlay.hidden = true;
@@ -1327,7 +1346,13 @@
               ? "Flappy Shark game with a ladybug in the sky. Tap, click, or press Space to fly."
               : "Flappy Shark game with a shark underwater. Tap, click, or press Space to swim."
           );
-          title.textContent = selectedCharacter === "ladybug" ? "Ready to fly?" : "Ready to swim?";
+          title.textContent = changingCharacter
+            ? "Choose your character"
+            : selectedCharacter === "ladybug" ? "Ready to fly?" : "Ready to swim?";
+          if (changingCharacter) {
+            copy.textContent = "Press Continue to resume your game.";
+            startButton.textContent = "Continue";
+          }
           try { localStorage.setItem(CHARACTER_KEY, selectedCharacter); }
           catch { /* The character choice still applies for this session. */ }
           document.querySelectorAll(".character-choice").forEach(choice => {
@@ -1339,6 +1364,7 @@
       joinForm.addEventListener("submit", event => {
         event.preventDefault();
         if (state === "paused") {
+          changingCharacter = false;
           togglePause();
           return;
         }
@@ -1403,6 +1429,25 @@
           setMenuOpen(false);
           if (state === "paused") overlay.hidden = false;
         }
+      });
+      changeCharacterButton.addEventListener("click", () => {
+        setMenuOpen(false);
+        if (state === "playing" || state === "countdown") state = "paused";
+        changingCharacter = true;
+        title.textContent = "Choose your character";
+        copy.textContent = playerName
+          ? "Choose a world, then continue your game."
+          : "Choose a world, then enter your name.";
+        if (state === "paused") startButton.textContent = "Continue";
+        else if (state === "ready" && playerName) {
+          state = "start";
+          startButton.textContent = "Start";
+        }
+        overlay.classList.remove("restart-only", "game-over", "start-ready");
+        overlay.hidden = false;
+        characterButtons.forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.character === selectedCharacter));
+        });
       });
       continueButton.addEventListener("click", () => {
         if (state === "paused") {
