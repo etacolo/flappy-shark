@@ -81,7 +81,9 @@
     .overlay.restart-only .character-choices,
     .overlay.start-ready #join-form label,
     .overlay.start-ready #player-name,
-    .overlay.start-ready .character-choices {
+    .overlay.start-ready .character-choices,
+    .overlay.character-changing #join-form label,
+    .overlay.character-changing #player-name {
       display: none;
     }
 
@@ -648,6 +650,7 @@
         changingCharacter = false;
         state = "countdown";
         countdownEndsAt = performance.now() + 3000;
+        overlay.classList.remove("character-changing");
         overlay.hidden = true;
         setMenuOpen(false);
       }
@@ -1444,6 +1447,7 @@
           startButton.textContent = "Start";
         }
         overlay.classList.remove("restart-only", "game-over", "start-ready");
+        overlay.classList.toggle("character-changing", Boolean(playerName));
         overlay.hidden = false;
         characterButtons.forEach(button => {
           button.setAttribute("aria-pressed", String(button.dataset.character === selectedCharacter));
