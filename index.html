@@ -371,7 +371,7 @@
                   <circle cx="47" cy="19" r="2" fill="#17191d"/>
                   <path d="m51 24 2 3 2-3 2 3 2-3" fill="#fff" stroke="#39495a" stroke-width="1"/>
                 </svg>
-                <span>Shark</span>
+                <span>Shark · Ocean</span>
               </button>
               <button class="character-choice" type="button" data-character="ladybug" aria-pressed="false">
                 <svg class="character-icon" viewBox="0 0 64 44" aria-hidden="true">
@@ -384,7 +384,7 @@
                   <path d="M9 24H4m7 9-5 3m47-12h5m-7 9 5 3" stroke="#252934" stroke-width="2" stroke-linecap="round"/>
                   <circle cx="32" cy="10" r="6" fill="#252934"/>
                 </svg>
-                <span>Ladybug</span>
+                <span>Ladybug · Sky</span>
               </button>
             </div>
             <label class="sr-only" for="player-name">Your player name</label>
@@ -666,9 +666,12 @@
           best = score;
           saveBest();
         }
-        title.textContent = "Swim again?";
-        copy.textContent = `You swam through ${score} ${score === 1 ? "gate" : "gates"}! Best: ${best}`;
-        startButton.textContent = "Swim again";
+        const isLadybug = selectedCharacter === "ladybug";
+        title.textContent = isLadybug ? "Fly again?" : "Swim again?";
+        copy.textContent = isLadybug
+          ? `You flew past ${score} ${score === 1 ? "cloud" : "clouds"}! Best: ${best}`
+          : `You swam through ${score} ${score === 1 ? "gate" : "gates"}! Best: ${best}`;
+        startButton.textContent = isLadybug ? "Fly again" : "Swim again";
         overlay.classList.add("restart-only");
         overlay.classList.add("game-over");
         overlay.hidden = false;
@@ -811,13 +814,88 @@
         drawSeaweed(335, 54, "#57aa88", 3);
       }
 
+      function drawSkyBackground() {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#75cef4");
+        sky.addColorStop(.58, "#b9eaff");
+        sky.addColorStop(1, "#e5f8ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        const sunGlow = ctx.createRadialGradient(320, 95, 10, 320, 95, 95);
+        sunGlow.addColorStop(0, "#fff9d8b8");
+        sunGlow.addColorStop(1, "#fff9d800");
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(225, 0, 190, 195);
+        ctx.fillStyle = "#fff4c9";
+        ctx.beginPath();
+        ctx.arc(320, 95, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawCloud(80 + Math.sin(elapsed / 2600) * 9, 155, .8);
+        drawCloud(288 - Math.sin(elapsed / 3200) * 11, 265, .62);
+        drawCloud(168 + Math.sin(elapsed / 3700) * 8, 395, .48);
+
+        ctx.strokeStyle = "#fff9";
+        ctx.lineWidth = 3;
+        for (const [x, y] of [[255, 170], [355, 210], [145, 275]]) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + 7, y - 9, x + 14, y);
+          ctx.quadraticCurveTo(x + 21, y + 9, x + 28, y);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#d4f1ff";
+        ctx.fillRect(0, floorY, W, H - floorY);
+        for (let x = -24; x < W + 50; x += 74) {
+          drawCloud(x + 28, floorY + 9 + Math.sin(x) * 3, .7);
+        }
+      }
+
+      function drawCloud(x, y, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#c5e7f6";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-26, 10);
+        ctx.bezierCurveTo(-39, 10, -39, -7, -26, -8);
+        ctx.bezierCurveTo(-24, -23, -5, -25, 2, -13);
+        ctx.bezierCurveTo(14, -25, 31, -17, 29, -5);
+        ctx.bezierCurveTo(43, -1, 38, 12, 26, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       function drawGate(gate) {
+        if (selectedCharacter === "ladybug") {
+          drawCloudGate(gate);
+          return;
+        }
         const topHeight = gate.gapY - gate.gapHeight / 2;
         const bottomY = gate.gapY + gate.gapHeight / 2;
         const centerX = gate.x + gateWidth / 2;
         const pinks = ["#ee8bb6", "#f7b0ce", "#e982ae"];
         drawAlgaeStem(centerX, -8, topHeight, gate.phase, pinks);
         drawAlgaeStem(centerX, floorY, bottomY, gate.phase + 1.4, pinks);
+      }
+
+      function drawCloudGate(gate) {
+        const centerX = gate.x + gateWidth / 2;
+        const topEnd = gate.gapY - gate.gapHeight / 2;
+        const bottomStart = gate.gapY + gate.gapHeight / 2;
+        for (let y = -8; y < topEnd; y += 31) {
+          drawCloud(centerX + Math.sin(gate.phase + y / 45) * 3, y + 8, .74);
+        }
+        drawCloud(centerX, topEnd - 7, .82);
+        for (let y = bottomStart + 7; y < floorY + 28; y += 31) {
+          drawCloud(centerX + Math.sin(gate.phase + y / 45) * 3, y, .74);
+        }
       }
 
       function drawAlgaeLeaf(x, y, direction, size, color) {
@@ -1093,46 +1171,50 @@
       }
 
       function draw() {
-        const ocean = ctx.createLinearGradient(0, 0, 0, H);
-        ocean.addColorStop(0, "#4ebbd4");
-        ocean.addColorStop(.4, "#137f9d");
-        ocean.addColorStop(1, "#084b66");
-        ctx.fillStyle = ocean;
-        ctx.fillRect(0, 0, W, H);
+        if (selectedCharacter === "ladybug") {
+          drawSkyBackground();
+        } else {
+          const ocean = ctx.createLinearGradient(0, 0, 0, H);
+          ocean.addColorStop(0, "#4ebbd4");
+          ocean.addColorStop(.4, "#137f9d");
+          ocean.addColorStop(1, "#084b66");
+          ctx.fillStyle = ocean;
+          ctx.fillRect(0, 0, W, H);
 
-        ctx.fillStyle = "#d5fbff20";
-        ctx.beginPath();
-        ctx.moveTo(78, 0);
-        ctx.lineTo(166, 0);
-        ctx.lineTo(260, floorY);
-        ctx.lineTo(176, floorY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(250, 0);
-        ctx.lineTo(302, 0);
-        ctx.lineTo(370, floorY);
-        ctx.lineTo(318, floorY);
-        ctx.closePath();
-        ctx.fill();
-        drawWaterCaustics();
-        drawBackgroundFish(95 + Math.sin(elapsed / 1500) * 8, 184, .72, "#b8edf52d");
-        drawBackgroundFish(314 - Math.sin(elapsed / 1750) * 10, 321, .55, "#b8edf529");
-        drawBackgroundFish(241 + Math.sin(elapsed / 1900) * 6, 116, .42, "#b8edf527");
-        bubbles.forEach((bubble, index) => {
-          const y = (bubble.y - elapsed * (.012 + index * .001) % (H + 30) + H + 30) % (H + 30) - 15;
-          drawBubble(bubble.x + Math.sin(elapsed / 1000 + index) * 3, y, bubble.radius);
-        });
+          ctx.fillStyle = "#d5fbff20";
+          ctx.beginPath();
+          ctx.moveTo(78, 0);
+          ctx.lineTo(166, 0);
+          ctx.lineTo(260, floorY);
+          ctx.lineTo(176, floorY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(250, 0);
+          ctx.lineTo(302, 0);
+          ctx.lineTo(370, floorY);
+          ctx.lineTo(318, floorY);
+          ctx.closePath();
+          ctx.fill();
+          drawWaterCaustics();
+          drawBackgroundFish(95 + Math.sin(elapsed / 1500) * 8, 184, .72, "#b8edf52d");
+          drawBackgroundFish(314 - Math.sin(elapsed / 1750) * 10, 321, .55, "#b8edf529");
+          drawBackgroundFish(241 + Math.sin(elapsed / 1900) * 6, 116, .42, "#b8edf527");
+          bubbles.forEach((bubble, index) => {
+            const y = (bubble.y - elapsed * (.012 + index * .001) % (H + 30) + H + 30) % (H + 30) - 15;
+            drawBubble(bubble.x + Math.sin(elapsed / 1000 + index) * 3, y, bubble.radius);
+          });
 
-        ctx.fillStyle = "#b5f7ff14";
-        ctx.beginPath();
-        ctx.ellipse(330, 275, 84, 37, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(30, 392, 100, 39, 0, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.fillStyle = "#b5f7ff14";
+          ctx.beginPath();
+          ctx.ellipse(330, 275, 84, 37, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(30, 392, 100, 39, 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawSeafloor();
+        }
 
-        drawSeafloor();
         gates.forEach(drawGate);
 
         if (selectedCharacter === "ladybug") drawLadybug(shark.x, shark.y, shark.vy / 900);
@@ -1154,7 +1236,7 @@
         if (state === "ready") {
           ctx.fillStyle = "#e2fbff";
           ctx.font = "bold 15px Trebuchet MS, Arial, sans-serif";
-          ctx.fillText("YOUR SHARK IS READY!", W / 2, 490);
+          ctx.fillText(selectedCharacter === "ladybug" ? "YOUR LADYBUG IS READY!" : "YOUR SHARK IS READY!", W / 2, 490);
         }
 
         if (state === "countdown") {
@@ -1192,14 +1274,18 @@
         const speed = 165;
         for (const gate of gates) {
           gate.x -= speed * dt;
-          if (!gate.scored && gate.x + gateWidth < shark.x) {
+          const obstacleWidth = gateWidth + (selectedCharacter === "ladybug" ? 16 : 0);
+          if (!gate.scored && gate.x + obstacleWidth < shark.x) {
             gate.scored = true;
             score += 1;
           }
 
-          const overlapsX = shark.x + shark.size - 5 > gate.x - 4 && shark.x - shark.size + 5 < gate.x + gateWidth + 4;
-          const outsideGap = shark.y - shark.size + 4 < gate.gapY - gate.gapHeight / 2
-            || shark.y + shark.size - 4 > gate.gapY + gate.gapHeight / 2;
+            const characterSize = selectedCharacter === "ladybug" ? 22 : shark.size;
+            const cloudWidth = selectedCharacter === "ladybug" ? 8 : 0;
+            const overlapsX = shark.x + characterSize - 5 > gate.x - 4 - cloudWidth
+              && shark.x - characterSize + 5 < gate.x + gateWidth + 4 + cloudWidth;
+            const outsideGap = shark.y - characterSize + 4 < gate.gapY - gate.gapHeight / 2
+              || shark.y + characterSize - 4 > gate.gapY + gate.gapHeight / 2;
           if (overlapsX && outsideGap) endGame();
         }
 
@@ -1210,7 +1296,8 @@
           gates.push(createGate(nextX, previous.gapY, previous.phase));
         }
 
-        if (shark.y - shark.size < 0 || shark.y + shark.size > floorY) endGame();
+        const characterSize = selectedCharacter === "ladybug" ? 22 : shark.size;
+        if (shark.y - characterSize < 0 || shark.y + characterSize > floorY) endGame();
       }
 
       function frame(time) {
