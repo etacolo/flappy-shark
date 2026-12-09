@@ -378,7 +378,7 @@
             <div class="character-choices" role="group" aria-label="Choose your character">
               <button class="character-choice" type="button" data-character="shark" aria-pressed="true">
                 <svg class="character-icon" viewBox="0 0 72 52" aria-hidden="true">
-                  <g transform="translate(36 26) scale(.74)" stroke="#39495a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+                  <g transform="translate(38 32) scale(.68)" stroke="#39495a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
                     <path d="m-25-3-9-23-3 20-17-11 8 17-8 17 17-11-3 19 10-20z" fill="#637f99"/>
                     <path d="m-20-9 10-3 7-22 11 22q17-2 30 9L12 3l-32 5z" fill="#7894ad"/>
                     <path d="m-4 4q1 8 8 22 11-1 16-19zM14 4q15 2 20 14-11 2-22-7z" fill="#637f99"/>
@@ -399,25 +399,24 @@
               </button>
               <button class="character-choice" type="button" data-character="ladybug" aria-pressed="false">
                 <svg class="character-icon" viewBox="0 0 72 52" aria-hidden="true">
-                  <g transform="translate(36 26) scale(.9)" stroke="#342c38" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m-8-11-6-9m18 9 6-9m-18 20-6 9m18-9 6 9m8-10 6-7m-6 15 6 7" fill="none"/>
-                    <path d="m22-6 8-7q4-3 7 0 3 3 0 6l-7 7 7 7q3 3 0 6-3 3-7 0l-8-7z" fill="#252934"/>
-                    <path d="M-3-19a26 19 0 1 0 0 38z" fill="#e84f58" stroke="#542f39"/>
-                    <path d="M-3-19a26 19 0 0 1 0 38" fill="#e84f58" stroke="#542f39"/>
-                    <path d="M-3-17v34" fill="none" stroke="#a83848" stroke-width="1.5"/>
-                    <circle cx="-16" cy="-8" r="3.2" fill="#252934" stroke="none"/>
-                    <circle cx="-16" cy="8" r="3.2" fill="#252934" stroke="none"/>
-                    <circle cx="-3" cy="-11" r="3.2" fill="#252934" stroke="none"/>
-                    <circle cx="-3" cy="11" r="3.2" fill="#252934" stroke="none"/>
-                    <circle cx="10" cy="-8" r="3.2" fill="#252934" stroke="none"/>
-                    <circle cx="10" cy="8" r="3.2" fill="#252934" stroke="none"/>
-                    <path d="M-2-19q3-12 8-8m3 8q2-12 7-9" fill="none" stroke="#252934" stroke-width="2"/>
-                    <circle cx="6" cy="-27" r="2" fill="#252934" stroke="none"/>
-                    <circle cx="16" cy="-28" r="2" fill="#252934" stroke="none"/>
-                    <circle cx="23" cy="-4" r="2.6" fill="#fff" stroke="none"/>
-                    <circle cx="23" cy="4" r="2.6" fill="#fff" stroke="none"/>
-                    <circle cx="24" cy="-4" r="1.2" fill="#252934" stroke="none"/>
-                    <circle cx="24" cy="4" r="1.2" fill="#252934" stroke="none"/>
+                  <g transform="translate(36 26) scale(.8)" stroke="#382d36" stroke-linecap="round" stroke-linejoin="round">
+                    <g fill="none" stroke-width="2.5">
+                      <path d="m-14 10-7 8m7-3-1 8m9-14-3 10m3-4 3 7m7-12 4 9m-2-3 7 5"/>
+                      <path d="m16-6 2-6q1-3 3-3m2 9 4-6q2-3 4-2" stroke-width="2"/>
+                    </g>
+                    <circle cx="21" cy="-15" r="1.8" fill="#382d36" stroke="none"/>
+                    <circle cx="31" cy="-13" r="1.8" fill="#382d36" stroke="none"/>
+                    <ellipse cx="-4" cy="0" rx="25" ry="18" fill="#e84f58" stroke="#542f39" stroke-width="2.5"/>
+                    <path d="M-4-16v32" fill="none" stroke="#542f39" stroke-width="1.8"/>
+                    <circle cx="-17" cy="-8" r="3.2" fill="#252934" stroke="none"/>
+                    <circle cx="-17" cy="8" r="3.2" fill="#252934" stroke="none"/>
+                    <circle cx="-5" cy="-11" r="3.2" fill="#252934" stroke="none"/>
+                    <circle cx="-5" cy="11" r="3.2" fill="#252934" stroke="none"/>
+                    <circle cx="8" cy="-8" r="3.2" fill="#252934" stroke="none"/>
+                    <circle cx="8" cy="8" r="3.2" fill="#252934" stroke="none"/>
+                    <ellipse cx="20" cy="0" rx="8" ry="8" fill="#252934" stroke="none"/>
+                    <circle cx="23" cy="-3" r="2.4" fill="#fff" stroke="none"/>
+                    <circle cx="24" cy="-3" r="1.1" fill="#252934" stroke="none"/>
                   </g>
                 </svg>
                 <span>Ladybug · Sky</span>
@@ -869,35 +868,22 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, H);
 
-        const sunGlow = ctx.createRadialGradient(320, 95, 10, 320, 95, 95);
+        const sunGlow = ctx.createRadialGradient(62, 95, 10, 62, 95, 95);
         sunGlow.addColorStop(0, "#fff9d8b8");
         sunGlow.addColorStop(1, "#fff9d800");
         ctx.fillStyle = sunGlow;
-        ctx.fillRect(225, 0, 190, 195);
+        ctx.fillRect(-33, 0, 190, 195);
         ctx.fillStyle = "#fff4c9";
         ctx.beginPath();
-        ctx.arc(320, 95, 28, 0, Math.PI * 2);
+        ctx.arc(62, 95, 28, 0, Math.PI * 2);
         ctx.fill();
 
         drawCloud(80 + Math.sin(elapsed / 2600) * 9, 155, .8);
         drawCloud(288 - Math.sin(elapsed / 3200) * 11, 265, .62);
         drawCloud(168 + Math.sin(elapsed / 3700) * 8, 395, .48);
 
-        ctx.strokeStyle = "#fff9";
-        ctx.lineWidth = 3;
-        for (const [x, y] of [[255, 170], [355, 210], [145, 275]]) {
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.quadraticCurveTo(x + 7, y - 9, x + 14, y);
-          ctx.quadraticCurveTo(x + 21, y + 9, x + 28, y);
-          ctx.stroke();
-        }
-
         ctx.fillStyle = "#d4f1ff";
         ctx.fillRect(0, floorY, W, H - floorY);
-        for (let x = -24; x < W + 50; x += 74) {
-          drawCloud(x + 28, floorY + 9 + Math.sin(x) * 3, .7);
-        }
       }
 
       function drawCloud(x, y, scale = 1) {
@@ -936,13 +922,33 @@
         const centerX = gate.x + gateWidth / 2;
         const topEnd = gate.gapY - gate.gapHeight / 2;
         const bottomStart = gate.gapY + gate.gapHeight / 2;
-        for (let y = -8; y < topEnd; y += 31) {
-          drawCloud(centerX + Math.sin(gate.phase + y / 45) * 3, y + 8, .74);
+        drawCloudColumn(centerX, -12, topEnd);
+        drawCloudColumn(centerX, bottomStart, floorY + 28);
+      }
+
+      function drawCloudColumn(centerX, top, bottom) {
+        if (bottom <= top) return;
+        const lobeHeight = 52;
+        ctx.fillStyle = "#fff";
+        ctx.strokeStyle = "#c5e7f6";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(centerX - 10, top);
+        ctx.bezierCurveTo(centerX - 8, top - 10, centerX + 8, top - 10, centerX + 10, top);
+        for (let y = top; y < bottom;) {
+          const nextY = Math.min(y + lobeHeight, bottom);
+          ctx.bezierCurveTo(centerX + 14, y + 10, centerX + 14, nextY - 10, centerX + 10, nextY);
+          y = nextY;
         }
-        drawCloud(centerX, topEnd - 7, .82);
-        for (let y = bottomStart + 7; y < floorY + 28; y += 31) {
-          drawCloud(centerX + Math.sin(gate.phase + y / 45) * 3, y, .74);
+        ctx.bezierCurveTo(centerX + 8, bottom + 10, centerX - 8, bottom + 10, centerX - 10, bottom);
+        for (let y = bottom; y > top;) {
+          const nextY = Math.max(y - lobeHeight, top);
+          ctx.bezierCurveTo(centerX - 14, y - 10, centerX - 14, nextY + 10, centerX - 10, nextY);
+          y = nextY;
         }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
 
       function drawAlgaeLeaf(x, y, direction, size, color) {
@@ -1147,72 +1153,65 @@
         ctx.scale(.9, .9);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#342c38";
 
-        for (const side of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(-8, side * 11);
-          ctx.lineTo(-14, side * 20);
-          ctx.moveTo(4, side * 13);
-          ctx.lineTo(3, side * 22);
-          ctx.moveTo(15, side * 10);
-          ctx.lineTo(21, side * 17);
-          ctx.stroke();
-        }
+        ctx.strokeStyle = "#382d36";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-14, 10);
+        ctx.lineTo(-21, 18);
+        ctx.moveTo(-14, 15);
+        ctx.lineTo(-15, 23);
+        ctx.moveTo(-6, 11);
+        ctx.lineTo(-9, 21);
+        ctx.moveTo(-3, 17);
+        ctx.lineTo(0, 24);
+        ctx.moveTo(7, 12);
+        ctx.lineTo(11, 21);
+        ctx.moveTo(9, 15);
+        ctx.lineTo(16, 20);
+        ctx.moveTo(16, -6);
+        ctx.quadraticCurveTo(17, -12, 21, -15);
+        ctx.moveTo(23, -6);
+        ctx.quadraticCurveTo(27, -12, 31, -13);
+        ctx.stroke();
+        ctx.fillStyle = "#382d36";
+        ctx.beginPath();
+        ctx.arc(21, -15, 1.8, 0, Math.PI * 2);
+        ctx.arc(31, -13, 1.8, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.fillStyle = "#e84f58";
         ctx.strokeStyle = "#542f39";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.ellipse(-3, 0, 26, 19, 0, 0, Math.PI * 2);
+        ctx.ellipse(-4, 0, 25, 18, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.save();
+        ctx.strokeStyle = "#542f39";
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.ellipse(-3, 0, 24, 17, 0, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.strokeStyle = "#a83848";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-3, -19);
-        ctx.lineTo(-3, 19);
+        ctx.moveTo(-4, -16);
+        ctx.lineTo(-4, 16);
         ctx.stroke();
+
         ctx.fillStyle = "#252934";
-        for (const [spotX, spotY] of [[-15, -8], [-15, 8], [-2, -11], [-2, 11], [10, -8], [10, 8]]) {
+        for (const [spotX, spotY] of [[-17, -8], [-17, 8], [-5, -11], [-5, 11], [8, -8], [8, 8]]) {
           ctx.beginPath();
           ctx.arc(spotX, spotY, 3.2, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.restore();
 
-        ctx.fillStyle = "#252934";
         ctx.beginPath();
-        ctx.arc(24, 0, 9, 0, Math.PI * 2);
+        ctx.arc(20, 0, 8, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = "#252934";
-        ctx.lineWidth = 2;
-        for (const side of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(22, side * 6);
-          ctx.quadraticCurveTo(25, side * 13, 30, side * 13);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(30, side * 13, 1.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
         ctx.fillStyle = "#fff";
         ctx.beginPath();
-        ctx.arc(26, -3, 2.6, 0, Math.PI * 2);
-        ctx.arc(26, 3, 2.6, 0, Math.PI * 2);
+        ctx.arc(23, -3, 2.4, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#252934";
         ctx.beginPath();
-        ctx.arc(27, -3, 1.2, 0, Math.PI * 2);
-        ctx.arc(27, 3, 1.2, 0, Math.PI * 2);
+        ctx.arc(24, -3, 1.1, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
